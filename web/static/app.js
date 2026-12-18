@@ -460,9 +460,6 @@ form.addEventListener("submit", (event) => {
 		failed("That doesn't look like a Spotify track link. Paste a link like open.spotify.com/track/... or a 22-character ID.");
 		return;
 	}
-	const url = new URL(window.location.href);
-	url.searchParams.set("track", raw.match(/[A-Za-z0-9]{22}/)[0]);
-	history.replaceState(null, "", url);
 	search(raw);
 });
 
@@ -473,7 +470,7 @@ $("export-text").addEventListener("click", exportText);
 $("source-first").addEventListener("change", updateTray);
 $("clear-selection").addEventListener("click", () => { selected.clear(); anchor = null; syncRows(); updateTray(); });
 
-// Shareable links: ?track=<id> runs the search on load.
+// Shareable links: ?track=<id> runs the search on load. Searching here never writes it into the URL, or a reopened tab or bookmark would re-run an old search.
 const initial = new URLSearchParams(window.location.search).get("track");
 if (initial) {
 	input.value = initial;

@@ -68,6 +68,8 @@ class SpotMatchApp(tk.Tk):
         entry = ttk.Entry(input_row, textvariable=self.input_var, font=("Segoe UI", 11))
         entry.pack(side="left", fill="x", expand=True, ipady=8, padx=(0, 10))
         entry.bind("<Return>", lambda _event: self.search())
+        entry.bind("<<Paste>>", self._paste_track_input)
+        self.input_entry = entry
         self.search_button = ttk.Button(input_row, text="Find matches", command=self.search, style="Accent.TButton")
         self.search_button.pack(side="right")
 
@@ -205,6 +207,18 @@ class SpotMatchApp(tk.Tk):
                 parent=self,
             )
 
+    def _paste_track_input(self, _event=None) -> str | None:
+        # The box holds one track and restores the last one on launch, so a pasted
+        # link replaces it instead of landing next to the old ID.
+        try:
+            pasted = self.clipboard_get()
+            extract_track_id(pasted)
+        except (tk.TclError, ValueError):
+            return None
+        self.input_var.set(pasted.strip())
+        self.input_entry.icursor("end")
+        return "break"
+
     def _settings(self) -> dict[str, object]:
         return {
             "input": self.input_var.get(),
@@ -316,6 +330,7 @@ class SpotMatchApp(tk.Tk):
             if isinstance(value, bool):
                 variable.set(value)
         self.toggle_advanced()
+        self.input_entry.select_range(0, "end")
 
     def _close(self) -> None:
         if self._save_settings() or messagebox.askyesno(
